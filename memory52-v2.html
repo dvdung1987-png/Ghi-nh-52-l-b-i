@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MEMORY 52" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>MEMORY 52</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='64' font-size='48' text-anchor='middle' fill='%23f8fafc' font-family='system-ui,sans-serif' font-weight='800'%3E%E2%99%A0%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Ctext x='90' y='112' font-size='84' text-anchor='middle' fill='%23ffffff' font-family='system-ui,sans-serif' font-weight='800'%3E%E2%99%A0%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --star: #f59e0b;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #26354d;
+      --primary: #3b82f6;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      min-height: 100dvh; overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 520px; margin: 0 auto; min-height: 100dvh;
+      display: flex; flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 6px 2px 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; }
+    .brand-badge {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--text); color: var(--bg);
+      display: grid; place-items: center; font-size: 1rem;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
+
+    .timer-pill {
+      display: none; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.85rem; font-weight: 700;
+      font-variant-numeric: tabular-nums; cursor: pointer; user-select: none;
+    }
+    .timer-pill.visible { display: inline-flex; }
+    .timer-pill.hidden-mode { opacity: 0.65; padding: 6px 10px; }
+
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      background: var(--surface-2); padding: 4px; border-radius: 14px; margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 0.74rem; padding: 9px 2px; border-radius: 10px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+
+    .panel { display: none; flex-direction: column; gap: 12px; flex: 1; }
+    .panel.active { display: flex; }
+
+    .card-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    .section-label {
+      display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;
+    }
+
+    .choice-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .choice-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .choice-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .choice-btn {
+      border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 12px; padding: 11px 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+    .choice-btn.selected {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .primary-btn, .secondary-btn, .ghost-btn {
+      border: none; border-radius: 14px; padding: 13px 16px;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .primary-btn { background: var(--primary); color: #fff; width: 100%; }
+    .secondary-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); width: 100%; }
+    .ghost-btn { background: transparent; color: var(--danger); padding: 6px 10px; font-size: 0.8rem; width: auto; }
+
+    .mem-header { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; color: var(--muted); padding: 0 4px; }
+    .mem-stage {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      min-height: 300px; padding: 18px; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow); cursor: pointer; user-select: none;
+    }
+    .cards-grid { width: 100%; display: grid; gap: 12px; justify-items: center; align-items: center; }
+    .cards-grid.count-1 { grid-template-columns: 1fr; }
+    .cards-grid.count-2 { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid.count-3 { grid-template-columns: repeat(3, 1fr); }
+    .cards-grid.count-4 { grid-template-columns: repeat(2, 1fr); }
+
+    .playing-card {
+      width: 100%; max-width: 155px; aspect-ratio: 2.5 / 3.5;
+      background: #ffffff; color: #0f172a; border-radius: 16px; border: 1.5px solid #cbd5e1;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); position: relative;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 12px; font-weight: 800;
+    }
+    .playing-card.red { color: #dc2626; }
+    .card-corner { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; font-size: 1.25rem; }
+    .card-corner.bottom { align-self: flex-end; transform: rotate(180deg); }
+    .card-center { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.1rem; pointer-events: none; }
+
+    .controls-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+    .hint-text { text-align: center; font-size: 0.8rem; color: var(--muted); }
+
+    .recall-status { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+    .recall-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; max-height: 165px; overflow-y: auto; }
+    .slot-chip { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 7px 2px; font-size: 0.78rem; font-weight: 800; text-align: center; cursor: pointer; }
+    .slot-chip.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+    .slot-chip.filled { background: #ffffff; color: #0f172a; }
+    .slot-chip.filled.red { color: #dc2626; }
+    .msg-note { min-height: 18px; font-size: 0.8rem; font-weight: 700; color: var(--warning); }
+
+    .suit-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .suit-btn { border: 1.5px solid var(--border); background: var(--surface-2); color: #0f172a; border-radius: 12px; padding: 10px; font-size: 1.45rem; cursor: pointer; }
+    body.dark .suit-btn:not(.red):not(.active) { color: #f8fafc; }
+    .suit-btn.red { color: #dc2626; }
+    .suit-btn.active { background: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+
+    .rank-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .rank-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 10px 4px; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+    .rank-btn:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+    .recall-actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+
+    .quiz-prompt { text-align: center; padding: 10px 6px; }
+    .quiz-question { font-size: 1.08rem; font-weight: 800; margin: 6px 0 12px; }
+    .quiz-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .quiz-opt-btn { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 14px; padding: 14px 8px; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+    .quiz-opt-btn.correct { background: rgba(22, 163, 74, 0.14); border-color: var(--success); color: var(--success); }
+    .quiz-opt-btn.wrong { background: rgba(220, 38, 38, 0.12); border-color: var(--danger); color: var(--danger); }
+
+    .stats-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 6px; text-align: center; }
+    .stat-val { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+    .compare-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; max-height: 220px; overflow-y: auto; }
+    .cmp-item { border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border); }
+    .cmp-item.ok { background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.4); }
+    .cmp-item.bad { background: rgba(220, 38, 38, 0.1); border-color: rgba(220, 38, 38, 0.35); }
+
+    .history-list, .feedback-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-row, .feedback-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.84rem;
+    }
+    .history-row { display: flex; justify-content: space-between; align-items: center; }
+    .history-main { font-weight: 800; }
+    .history-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .guide-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; line-height: 1.45; color: var(--text); }
+    .about-text { margin: 0; font-size: 0.88rem; line-height: 1.58; color: var(--text); }
+    .zalo-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.84rem; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .zalo-link { color: var(--primary); font-weight: 800; text-decoration: none; }
+
+    .stars-row { display: flex; gap: 6px; }
+    .star-btn {
+      border: 1.5px solid var(--border); background: var(--surface-2); color: var(--muted);
+      border-radius: 10px; width: 42px; height: 42px; font-size: 1.35rem; cursor: pointer;
+    }
+    .star-btn.active { color: var(--star); border-color: var(--star); background: rgba(245, 158, 11, 0.12); }
+
+    .textarea-input {
+      width: 100%; min-height: 82px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 10px 12px; font-family: inherit; font-size: 0.9rem; resize: vertical;
+    }
+    .status-ok { font-size: 0.8rem; font-weight: 700; color: var(--success); min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">♠</div>
+        <span>MEMORY 52</span>
+      </div>
+      <div class="topbar-right">
+        <button id="cornerTimerBtn" class="timer-pill">
+          <span id="timerIcon">⏱</span>
+          <span id="timerText">00:00</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Navigation">
+      <button class="tab-btn active" data-tab="setup" id="tabSetup">Thiết lập</button>
+      <button class="tab-btn" data-tab="memorize" id="tabMemorize">Ghi nhớ</button>
+      <button class="tab-btn" data-tab="recall" id="tabRecall">Kiểm tra</button>
+      <button class="tab-btn" data-tab="history" id="tabHistory">Lịch sử</button>
+      <button class="tab-btn" data-tab="settings" id="tabSettings">Cài đặt</button>
+    </nav>
+
+    <!-- 1. THIẾT LẬP -->
+    <section id="panel-setup" class="panel active">
+      <div class="card-box">
+        <div>
+          <span class="section-label" id="lblDeckSize">Cấp độ (số lá bài)</span>
+          <div class="choice-grid" id="deckSizeGroup">
+            <button class="choice-btn" data-size="13">13</button>
+            <button class="choice-btn" data-size="26">26</button>
+            <button class="choice-btn" data-size="39">39</button>
+            <button class="choice-btn selected" data-size="52">52</button>
+          </div>
+        </div>
+        <div>
+          <span class="section-label" id="lblGroupSize">Số lá lật mỗi lượt</span>
+          <div class="choice-grid" id="groupSizeGroup">
+            <button class="choice-btn selected" data-group="1">1</button>
+            <button class="choice-btn" data-group="2">2</button>
+            <button class="choice-btn" data-group="3">3</button>
+            <button class="choice-btn" data-group="4">4</button>
+          </div>
+        </div>
+        <div>
+          <span class="section-label" id="lblMode">Chế độ kiểm tra</span>
+          <div class="choice-grid cols-2" id="modeGroup">
+            <button class="choice-btn selected" data-mode="order" id="modeOrderBtn">Thứ tự toàn bộ</button>
+            <button class="choice-btn" data-mode="position" id="modePosBtn">Vị trí lá bài</button>
+          </div>
+        </div>
+      </div>
+      <button id="startMemBtn" class="primary-btn">Bắt đầu ghi nhớ</button>
+    </section>
+
+    <!-- 2. GHI NHỚ -->
+    <section id="panel-memorize" class="panel">
+      <div class="mem-header">
+        <span id="memProgressText">0/0</span>
+        <span id="memRangeText">0/0</span>
+      </div>
+      <div id="memStage" class="mem-stage">
+        <div id="cardsGrid" class="cards-grid count-1"></div>
+      </div>
+      <div class="hint-text" id="memHint">Chạm vào khung bài để lật · Chạm đồng hồ góc phải để Ẩn/Hiện</div>
+      <div class="controls-row">
+        <button id="prevBatchBtn" class="secondary-btn">Trước</button>
+        <button id="nextBatchBtn" class="primary-btn">Tiếp theo</button>
+      </div>
+      <button id="finishMemBtn" class="secondary-btn">Xong — Kiểm tra</button>
+    </section>
+
+    <!-- 3. KIỂM TRA -->
+    <section id="panel-recall" class="panel">
+      <div id="recallEditor" class="card-box">
+        <div class="recall-status">
+          <span id="recallPosLabel">#1 / 52</span>
+          <span id="recallFilledCount">0/52</span>
+        </div>
+        <div id="recallSlots" class="recall-slots"></div>
+        <div id="recallMsg" class="msg-note"></div>
+        <div>
+          <span class="section-label" id="lblPickSuit">1. Chọn chất</span>
+          <div class="suit-picker" id="suitPicker">
+            <button class="suit-btn active" data-suit="S">♠</button>
+            <button class="suit-btn red" data-suit="H">♥</button>
+            <button class="suit-btn red" data-suit="D">♦</button>
+            <button class="suit-btn" data-suit="C">♣</button>
+          </div>
+        </div>
+        <div>
+          <span class="section-label" id="lblPickRank">2. Chọn giá trị</span>
+          <div class="rank-picker" id="rankPicker"></div>
+        </div>
+        <div class="recall-actions">
+          <button id="undoSlotBtn" class="secondary-btn">Xóa ô</button>
+          <button id="gradeBtn" class="primary-btn">Chấm điểm</button>
+        </div>
+      </div>
+
+      <div id="quizEditor" class="card-box" style="display:none;">
+        <div class="recall-status">
+          <span id="quizProgress">1 / 10</span>
+          <span id="quizScoreLive">0</span>
+        </div>
+        <div class="quiz-prompt">
+          <div id="quizQuestion" class="quiz-question"></div>
+          <div id="quizOptions" class="quiz-options"></div>
+        </div>
+      </div>
+
+      <div id="resultBox" class="card-box" style="display:none;">
+        <div class="stats-summary">
+          <div class="stat-box"><div id="resScore" class="stat-val">0/0</div><div class="stat-lbl" id="lblResScore">Đúng</div></div>
+          <div class="stat-box"><div id="resMemTime" class="stat-val">00:00.00</div><div class="stat-lbl" id="lblResMem">Ghi nhớ</div></div>
+          <div class="stat-box"><div id="resRecallTime" class="stat-val">00:00.00</div><div class="stat-lbl" id="lblResRecall">Kiểm tra</div></div>
+        </div>
+        <div id="compareList" class="compare-list"></div>
+        <button id="newRoundBtn" class="primary-btn">Vòng mới</button>
+      </div>
+    </section>
+
+    <!-- 4. LỊCH SỬ -->
+    <section id="panel-history" class="panel">
+      <div class="card-box">
+        <div class="stats-summary">
+          <div class="stat-box"><div id="statTotalRounds" class="stat-val">0</div><div class="stat-lbl" id="lblStatRounds">Lượt luyện</div></div>
+          <div class="stat-box"><div id="statBestAcc" class="stat-val">0%</div><div class="stat-lbl" id="lblStatBest">Cao nhất</div></div>
+          <div class="stat-box"><div id="statBestTime" class="stat-val">--:--</div><div class="stat-lbl" id="lblStatFast">Nhanh nhất</div></div>
+        </div>
+      </div>
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="section-label" style="margin:0;" id="lblHistoryTitle">Lịch sử</span>
+          <button id="clearHistoryBtn" class="ghost-btn">Xóa</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. CÀI ĐẶT -->
+    <section id="panel-settings" class="panel">
+      <div class="card-box">
+        <div>
+          <span class="section-label" id="lblLang">Ngôn ngữ / Language / 语言</span>
+          <div class="choice-grid cols-3" id="langGroup">
+            <button class="choice-btn selected" data-lang="vi">Tiếng Việt</button>
+            <button class="choice-btn" data-lang="en">English</button>
+            <button class="choice-btn" data-lang="zh">中文</button>
+          </div>
+        </div>
+        <div>
+          <span class="section-label" id="lblTheme">Giao diện</span>
+          <div class="choice-grid cols-2" id="themeGroup">
+            <button class="choice-btn selected" data-theme="light" id="themeLightBtn">Sáng</button>
+            <button class="choice-btn" data-theme="dark" id="themeDarkBtn">Tối</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <span class="section-label" id="lblHomeGuide">Thêm vào màn hình chính</span>
+        <ol class="guide-list">
+          <li id="guideIos"><strong>iPhone (Safari):</strong> Mở qua liên kết HTTPS → bấm <b>Chia sẻ</b> → chọn <b>Thêm vào MH chính</b>.</li>
+          <li id="guideAndroid"><strong>Android (Chrome / trình duyệt khác):</strong> Mở qua liên kết HTTPS → bấm <b>⋮</b> → chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li>
+        </ol>
+      </div>
+
+      <div class="card-box">
+        <span class="section-label" id="lblAbout">Giới thiệu</span>
+        <p class="about-text" id="aboutBody"></p>
+        <div class="zalo-box">
+          <span id="zaloLabel">Zalo hỗ trợ & góp ý:</span>
+          <a class="zalo-link" href="https://zalo.me/0932506987" target="_blank" rel="noopener">0932506987</a>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <span class="section-label" id="lblFeedback">Đánh giá sao & góp ý trực tiếp</span>
+        <div class="stars-row" id="starsRow">
+          <button class="star-btn" data-star="1">★</button>
+          <button class="star-btn" data-star="2">★</button>
+          <button class="star-btn" data-star="3">★</button>
+          <button class="star-btn" data-star="4">★</button>
+          <button class="star-btn" data-star="5">★</button>
+        </div>
+        <textarea id="feedbackInput" class="textarea-input" placeholder=""></textarea>
+        <button id="sendFeedbackBtn" class="primary-btn">Gửi đánh giá & góp ý</button>
+        <div id="feedbackStatus" class="status-ok"></div>
+        <div id="feedbackList" class="feedback-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const I18N = {
+      vi: {
+        tabs: { setup: "Thiết lập", memorize: "Ghi nhớ", recall: "Kiểm tra", history: "Lịch sử", settings: "Cài đặt" },
+        deckSize: "Cấp độ (số lá bài)",
+        groupSize: "Số lá lật mỗi lượt",
+        mode: "Chế độ kiểm tra",
+        modeOrder: "Thứ tự toàn bộ",
+        modePos: "Vị trí lá bài",
+        startMem: "Bắt đầu ghi nhớ",
+        memHint: "Chạm vào khung bài để lật · Chạm đồng hồ góc phải để Ẩn/Hiện",
+        prev: "Trước", next: "Tiếp theo", toRecall: "Xong — Kiểm tra",
+        pickSuit: "1. Chọn chất", pickRank: "2. Chọn giá trị", undo: "Xóa ô", grade: "Chấm điểm",
+        resScore: "Đúng", resMem: "Ghi nhớ", resRecall: "Kiểm tra", newRound: "Vòng mới",
+        statRounds: "Lượt luyện", statBest: "Cao nhất", statFast: "Nhanh nhất",
+        historyTitle: "Lịch sử", clear: "Xóa", emptyHistory: "Chưa có lịch sử luyện tập.",
+        lang: "Ngôn ngữ / Language / 语言", theme: "Giao diện", light: "Sáng", dark: "Tối",
+        homeGuide: "Thêm vào màn hình chính",
+        guideIos: "<strong>iPhone (Safari):</strong> Mở qua liên kết HTTPS → bấm <b>Chia sẻ</b> → chọn <b>Thêm vào MH chính</b>.",
+        guideAndroid: "<strong>Android (Chrome / trình duyệt khác):</strong> Mở qua liên kết HTTPS → bấm <b>⋮</b> → chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.",
+        aboutTitle: "Giới thiệu",
+        about: "MEMORY 52 được tạo bởi <strong>Dương Việt Dũng</strong> — một học viên đang luyện Siêu trí nhớ — với sự hỗ trợ soạn lời giới thiệu từ AI, ra đời trong những lúc không mang theo bộ bài bên mình nhưng vẫn muốn luyện tập. Rất mong cộng đồng đóng góp ý kiến để chương trình ngày càng hoàn thiện; nếu bạn chấm sao và góp ý trực tiếp ngay trên ứng dụng thì quá tốt, hoặc liên hệ qua Zalo 0932506987.",
+        zaloLabel: "Zalo góp ý & liên hệ:",
+        feedback: "Đánh giá sao & góp ý trực tiếp",
+        feedbackPh: "Viết góp ý của bạn cho MEMORY 52...",
+        sendFeedback: "Gửi đánh giá & góp ý",
+        feedbackSaved: "Đã lưu đánh giá & góp ý của bạn trên thiết bị.",
+        feedbackNeedStar: "Vui lòng chọn số sao trước khi gửi.",
+        dupCard: "Lá {card} đã được chọn ở vị trí khác!",
+        qPos: "Lá {card} nằm ở vị trí thứ mấy?",
+        qCard: "Lá ở vị trí #{pos} là lá nào?",
+        modeOrderShort: "Thứ tự", modePosShort: "Vị trí",
+        confirmClear: "Xóa toàn bộ lịch sử luyện tập?"
+      },
+      en: {
+        tabs: { setup: "Setup", memorize: "Memorize", recall: "Recall", history: "History", settings: "Settings" },
+        deckSize: "Level (cards)",
+        groupSize: "Cards per flip",
+        mode: "Recall mode",
+        modeOrder: "Full order",
+        modePos: "Card position",
+        startMem: "Start memorizing",
+        memHint: "Tap cards to flip · Tap top-right timer to Hide/Show",
+        prev: "Prev", next: "Next", toRecall: "Done — Recall",
+        pickSuit: "1. Pick suit", pickRank: "2. Pick rank", undo: "Clear slot", grade: "Grade",
+        resScore: "Correct", resMem: "Memorize", resRecall: "Recall", newRound: "New round",
+        statRounds: "Rounds", statBest: "Best acc.", statFast: "Fastest",
+        historyTitle: "History", clear: "Clear", emptyHistory: "No practice history yet.",
+        lang: "Language / Ngôn ngữ / 语言", theme: "Appearance", light: "Light", dark: "Dark",
+        homeGuide: "Add to Home Screen",
+        guideIos: "<strong>iPhone (Safari):</strong> Open via HTTPS → tap <b>Share</b> → choose <b>Add to Home Screen</b>.",
+        guideAndroid: "<strong>Android (Chrome / other browsers):</strong> Open via HTTPS → tap <b>⋮</b> → choose <b>Install app</b> or <b>Add to Home Screen</b>.",
+        aboutTitle: "About",
+        about: "MEMORY 52 was created by <strong>Duong Viet Dung</strong> — a memory-sports learner — with an AI-drafted intro, built for moments when you don't have a physical deck on you. Community feedback is warmly welcome; rating and commenting directly in the app is ideal, or reach out via Zalo 0932506987.",
+        zaloLabel: "Zalo feedback & contact:",
+        feedback: "Star rating & in-app feedback",
+        feedbackPh: "Share your feedback for MEMORY 52...",
+        sendFeedback: "Submit rating & feedback",
+        feedbackSaved: "Rating and feedback saved on this device.",
+        feedbackNeedStar: "Please select a star rating first.",
+        dupCard: "{card} is already placed elsewhere!",
+        qPos: "Which position is {card} at?",
+        qCard: "Which card is at position #{pos}?",
+        modeOrderShort: "Order", modePosShort: "Position",
+        confirmClear: "Clear all practice history?"
+      },
+      zh: {
+        tabs: { setup: "设置", memorize: "记忆", recall: "测试", history: "历史", settings: "设置页" },
+        deckSize: "难度（牌数）",
+        groupSize: "每次翻牌数",
+        mode: "测试模式",
+        modeOrder: "完整顺序",
+        modePos: "卡牌位置",
+        startMem: "开始记忆",
+        memHint: "点击牌面翻牌 · 点击右上角计时器可隐藏/显示",
+        prev: "上一组", next: "下一组", toRecall: "完成 — 去测试",
+        pickSuit: "1. 选择花色", pickRank: "2. 选择点数", undo: "清空此格", grade: "评分",
+        resScore: "正确", resMem: "记忆用时", resRecall: "测试用时", newRound: "新一轮",
+        statRounds: "训练次数", statBest: "最高正确率", statFast: "最快用时",
+        historyTitle: "历史记录", clear: "清空", emptyHistory: "暂无训练记录。",
+        lang: "语言 / Language / Ngôn ngữ", theme: "主题外观", light: "浅色", dark: "深色",
+        homeGuide: "添加到主屏幕",
+        guideIos: "<strong>iPhone (Safari)：</strong>通过 HTTPS 打开 → 点击<b>分享</b> → 选择<b>添加到主屏幕</b>。",
+        guideAndroid: "<strong>Android (Chrome / 其他浏览器)：</strong>通过 HTTPS 打开 → 点击 <b>⋮</b> → 选择<b>安装应用</b>或<b>添加到主屏幕</b>。",
+        aboutTitle: "关于",
+        about: "MEMORY 52 由记忆运动学习者<strong>杨越勇（Dương Việt Dũng）</strong>创建（简介由 AI 协助润色），初衷是在手边没有实体扑克牌时也能随时训练。欢迎大家提出宝贵建议；直接在应用内打分留言最佳，也可通过 Zalo 0932506987 联系。",
+        zaloLabel: "Zalo 反馈与联系：",
+        feedback: "星级评分与站内留言",
+        feedbackPh: "写下你对 MEMORY 52 的建议...",
+        sendFeedback: "提交评分与建议",
+        feedbackSaved: "评分与建议已保存在本机。",
+        feedbackNeedStar: "请先选择星级。",
+        dupCard: "{card} 已在其他位置使用！",
+        qPos: "{card} 在第几个位置？",
+        qCard: "第 #{pos} 个位置是什么牌？",
+        modeOrderShort: "顺序", modePosShort: "位置",
+        confirmClear: "确定清空所有训练历史？"
+      }
+    };
+
+    const SUITS = [
+      { id: "S", symbol: "♠", red: false },
+      { id: "H", symbol: "♥", red: true },
+      { id: "D", symbol: "♦", red: true },
+      { id: "C", symbol: "♣", red: false }
+    ];
+    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+    const HISTORY_KEY = "memory52_history_v1";
+    const FEEDBACK_KEY = "memory52_feedback_v1";
+    const THEME_KEY = "memory52_theme_v1";
+    const LANG_KEY = "memory52_lang_v1";
+
+    const state = {
+      lang: localStorage.getItem(LANG_KEY) || "vi",
+      deckSize: 52, groupSize: 1, mode: "order", deck: [], batchIndex: 0,
+      selectedSuit: "S", recallSlots: [], activeSlot: 0,
+      phase: "idle", memStartMs: 0, memElapsedMs: 0, recallStartMs: 0, recallElapsedMs: 0,
+      timerHidden: false, timerInterval: null,
+      quizQuestions: [], quizIdx: 0, quizCorrect: 0, quizLocked: false,
+      selectedStar: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const t = () => I18N[state.lang] || I18N.vi;
+    function cardLabel(c) { return `${c.rank}${SUITS.find(x => x.id === c.suit).symbol}`; }
+    function isRed(c) { return c.suit === "H" || c.suit === "D"; }
+
+    function applyI18n() {
+      const d = t();
+      document.documentElement.lang = state.lang;
+      $("tabSetup").textContent = d.tabs.setup;
+      $("tabMemorize").textContent = d.tabs.memorize;
+      $("tabRecall").textContent = d.tabs.recall;
+      $("tabHistory").textContent = d.tabs.history;
+      $("tabSettings").textContent = d.tabs.settings;
+
+      $("lblDeckSize").textContent = d.deckSize;
+      $("lblGroupSize").textContent = d.groupSize;
+      $("lblMode").textContent = d.mode;
+      $("modeOrderBtn").textContent = d.modeOrder;
+      $("modePosBtn").textContent = d.modePos;
+      $("startMemBtn").textContent = d.startMem;
+
+      $("memHint").textContent = d.memHint;
+      $("prevBatchBtn").textContent = d.prev;
+      $("finishMemBtn").textContent = d.toRecall;
+
+      $("lblPickSuit").textContent = d.pickSuit;
+      $("lblPickRank").textContent = d.pickRank;
+      $("undoSlotBtn").textContent = d.undo;
+      $("gradeBtn").textContent = d.grade;
+
+      $("lblResScore").textContent = d.resScore;
+      $("lblResMem").textContent = d.resMem;
+      $("lblResRecall").textContent = d.resRecall;
+      $("newRoundBtn").textContent = d.newRound;
+
+      $("lblStatRounds").textContent = d.statRounds;
+      $("lblStatBest").textContent = d.statBest;
+      $("lblStatFast").textContent = d.statFast;
+      $("lblHistoryTitle").textContent = d.historyTitle;
+      $("clearHistoryBtn").textContent = d.clear;
+
+      $("lblLang").textContent = d.lang;
+      $("lblTheme").textContent = d.theme;
+      $("themeLightBtn").textContent = d.light;
+      $("themeDarkBtn").textContent = d.dark;
+
+      $("lblHomeGuide").textContent = d.homeGuide;
+      $("guideIos").innerHTML = d.guideIos;
+      $("guideAndroid").innerHTML = d.guideAndroid;
+
+      $("lblAbout").textContent = d.aboutTitle;
+      $("aboutBody").innerHTML = d.about;
+      $("zaloLabel").textContent = d.zaloLabel;
+      $("lblFeedback").textContent = d.feedback;
+      $("feedbackInput").placeholder = d.feedbackPh;
+      $("sendFeedbackBtn").textContent = d.sendFeedback;
+
+      document.querySelectorAll("#langGroup .choice-btn").forEach(b => b.classList.toggle("selected", b.dataset.lang === state.lang));
+      if (state.deck.length && state.phase === "memorize") renderBatch();
+      renderHistory();
+      renderFeedback();
+    }
+
+    function createShuffledDeck(size) {
+      const full = [];
+      for (const s of SUITS) for (const r of RANKS) full.push({ id: `${r}-${s.id}`, rank: r, suit: s.id });
+      for (let i = full.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [full[i], full[j]] = [full[j], full[i]];
+      }
+      return full.slice(0, size);
+    }
+
+    function formatMMSS(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      return `${String(Math.floor(totalSec / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}`;
+    }
+
+    function formatMMSSCC(ms) {
+      const totalCs = Math.floor(ms / 10);
+      const cs = String(totalCs % 100).padStart(2, "0");
+      const totalSec = Math.floor(totalCs / 100);
+      return `${String(Math.floor(totalSec / 60)).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}.${cs}`;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${tabName}`));
+      updateTimerVisibility();
+      if (tabName === "history") renderHistory();
+    }
+
+    function updateTimerVisibility() {
+      const btn = $("cornerTimerBtn");
+      const activePanel = document.querySelector(".panel.active")?.id;
+      const shouldShow = (state.phase === "memorize" || state.phase === "recall") &&
+        (activePanel === "panel-memorize" || activePanel === "panel-recall");
+      btn.classList.toggle("visible", shouldShow);
+      btn.classList.toggle("hidden-mode", state.timerHidden);
+      $("timerIcon").textContent = state.timerHidden ? "🙈" : "⏱";
+      $("timerText").style.display = state.timerHidden ? "none" : "inline";
+    }
+
+    function startStopwatchLoop() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (state.phase === "memorize" && !state.timerHidden) $("timerText").textContent = formatMMSS(performance.now() - state.memStartMs);
+        else if (state.phase === "recall" && !state.timerHidden) $("timerText").textContent = formatMMSS(performance.now() - state.recallStartMs);
+      }, 200);
+    }
+
+    function startMemorize() {
+      state.deck = createShuffledDeck(state.deckSize);
+      state.batchIndex = 0; state.phase = "memorize";
+      state.memStartMs = performance.now(); state.memElapsedMs = 0; state.recallElapsedMs = 0;
+      $("timerText").textContent = "00:00"; startStopwatchLoop(); renderBatch(); switchTab("memorize");
+    }
+
+    function renderBatch() {
+      const total = state.deck.length, totalBatches = Math.ceil(total / state.groupSize);
+      const start = state.batchIndex * state.groupSize, slice = state.deck.slice(start, start + state.groupSize);
+      $("memProgressText").textContent = `${state.batchIndex + 1}/${totalBatches}`;
+      $("memRangeText").textContent = `${start + 1}–${start + slice.length}/${total}`;
+      const grid = $("cardsGrid");
+      grid.className = `cards-grid count-${slice.length}`;
+      grid.innerHTML = slice.map(card => {
+        const s = SUITS.find(x => x.id === card.suit);
+        return `<div class="playing-card ${s.red ? "red" : ""}"><div class="card-corner"><span>${card.rank}</span><span>${s.symbol}</span></div><div class="card-center">${s.symbol}</div><div class="card-corner bottom"><span>${card.rank}</span><span>${s.symbol}</span></div></div>`;
+      }).join("");
+      $("prevBatchBtn").disabled = state.batchIndex === 0;
+      $("nextBatchBtn").textContent = state.batchIndex === totalBatches - 1 ? t().toRecall : t().next;
+    }
+
+    function nextBatch() {
+      if (state.batchIndex < Math.ceil(state.deck.length / state.groupSize) - 1) { state.batchIndex++; renderBatch(); }
+      else finishMemorize();
+    }
+    function prevBatch() { if (state.batchIndex > 0) { state.batchIndex--; renderBatch(); } }
+
+    function finishMemorize() {
+      if (state.phase === "memorize") state.memElapsedMs = performance.now() - state.memStartMs;
+      state.phase = "recall"; state.recallStartMs = performance.now();
+      $("timerText").textContent = "00:00"; startStopwatchLoop(); $("resultBox").style.display = "none";
+      if (state.mode === "order") {
+        $("recallEditor").style.display = "flex"; $("quizEditor").style.display = "none";
+        state.recallSlots = new Array(state.deck.length).fill(null); state.activeSlot = 0;
+        $("recallMsg").textContent = ""; renderRecallSlots(); renderRankPicker();
+      } else {
+        $("recallEditor").style.display = "none"; $("quizEditor").style.display = "flex";
+        startPositionQuiz();
+      }
+      switchTab("recall");
+    }
+
+    function renderRecallSlots() {
+      const total = state.recallSlots.length, filled = state.recallSlots.filter(Boolean).length;
+      $("recallPosLabel").textContent = `#${state.activeSlot + 1}/${total}`;
+      $("recallFilledCount").textContent = `${filled}/${total}`;
+      $("recallSlots").innerHTML = state.recallSlots.map((c, idx) => {
+        const cls = ["slot-chip"];
+        if (idx === state.activeSlot) cls.push("active");
+        if (c) { cls.push("filled"); if (isRed(c)) cls.push("red"); }
+        return `<button class="${cls.join(" ")}" data-slot="${idx}">${c ? cardLabel(c) : idx + 1}</button>`;
+      }).join("");
+      $("recallSlots").querySelectorAll(".slot-chip").forEach(btn => {
+        btn.addEventListener("click", () => { state.activeSlot = Number(btn.dataset.slot); $("recallMsg").textContent = ""; renderRecallSlots(); });
+      });
+    }
+
+    function renderRankPicker() {
+      const usedIds = new Set(state.recallSlots.filter(Boolean).map(c => c.id));
+      $("rankPicker").innerHTML = RANKS.map(rank => `<button class="rank-btn" data-rank="${rank}" ${usedIds.has(`${rank}-${state.selectedSuit}`) ? "disabled" : ""}>${rank}</button>`).join("");
+      $("rankPicker").querySelectorAll(".rank-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rank = btn.dataset.rank, card = { id: `${rank}-${state.selectedSuit}`, rank, suit: state.selectedSuit };
+          if (state.recallSlots.some((c, i) => c && c.id === card.id && i !== state.activeSlot)) {
+            $("recallMsg").textContent = t().dupCard.replace("{card}", cardLabel(card)); return;
+          }
+          state.recallSlots[state.activeSlot] = card; $("recallMsg").textContent = "";
+          const nextEmpty = state.recallSlots.findIndex((c, i) => i > state.activeSlot && !c);
+          const anyEmpty = state.recallSlots.findIndex(c => !c);
+          if (nextEmpty !== -1) state.activeSlot = nextEmpty; else if (anyEmpty !== -1) state.activeSlot = anyEmpty;
+          renderRecallSlots(); renderRankPicker();
+        });
+      });
+    }
+
+    function gradeOrderRecall() {
+      state.recallElapsedMs = performance.now() - state.recallStartMs;
+      state.phase = "done"; clearInterval(state.timerInterval);
+      let correct = 0;
+      const cmpHtml = state.deck.map((actual, i) => {
+        const guess = state.recallSlots[i], ok = guess && guess.id === actual.id;
+        if (ok) correct++;
+        return `<div class="cmp-item ${ok ? "ok" : "bad"}"><div>#${i + 1}</div><div>${cardLabel(actual)}</div><div style="font-size:0.7rem;opacity:0.75;">${guess ? cardLabel(guess) : "—"}</div></div>`;
+      }).join("");
+      showResult(correct, state.deck.length, cmpHtml);
+      saveHistory({ mode: "order", size: state.deck.length, correct, total: state.deck.length, memMs: state.memElapsedMs, recallMs: state.recallElapsedMs, date: new Date().toLocaleString() });
+    }
+
+    function startPositionQuiz() {
+      const count = Math.min(10, state.deck.length);
+      const indices = [...Array(state.deck.length).keys()].sort(() => Math.random() - 0.5).slice(0, count);
+      state.quizQuestions = indices.map((idx, i) => {
+        const card = state.deck[idx];
+        if (i % 2 === 0) {
+          const opts = new Set([idx]);
+          while (opts.size < Math.min(4, state.deck.length)) opts.add(Math.floor(Math.random() * state.deck.length));
+          return { text: t().qPos.replace("{card}", cardLabel(card)), answer: `#${idx + 1}`, options: [...opts].sort(() => Math.random() - 0.5).map(n => `#${n + 1}`) };
+        }
+        const opts = new Set([cardLabel(card)]);
+        while (opts.size < Math.min(4, state.deck.length)) opts.add(cardLabel(state.deck[Math.floor(Math.random() * state.deck.length)]));
+        return { text: t().qCard.replace("{pos}", idx + 1), answer: cardLabel(card), options: [...opts].sort(() => Math.random() - 0.5) };
+      });
+      state.quizIdx = 0; state.quizCorrect = 0; state.quizLocked = false; renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizQuestions[state.quizIdx];
+      $("quizProgress").textContent = `${state.quizIdx + 1}/${state.quizQuestions.length}`;
+      $("quizScoreLive").textContent = `${state.quizCorrect}`;
+      $("quizQuestion").textContent = q.text;
+      $("quizOptions").innerHTML = q.options.map(opt => `<button class="quiz-opt-btn" data-opt="${opt}">${opt}</button>`).join("");
+      $("quizOptions").querySelectorAll(".quiz-opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.quizLocked) return; state.quizLocked = true;
+          if (btn.dataset.opt === q.answer) { state.quizCorrect++; btn.classList.add("correct"); }
+          else { btn.classList.add("wrong"); $("quizOptions").querySelectorAll(".quiz-opt-btn").forEach(b => { if (b.dataset.opt === q.answer) b.classList.add("correct"); }); }
+          setTimeout(() => {
+            state.quizIdx++; state.quizLocked = false;
+            if (state.quizIdx < state.quizQuestions.length) renderQuizQuestion();
+            else {
+              state.recallElapsedMs = performance.now() - state.recallStartMs;
+              state.phase = "done"; clearInterval(state.timerInterval);
+              showResult(state.quizCorrect, state.quizQuestions.length, "");
+              saveHistory({ mode: "position", size: state.deck.length, correct: state.quizCorrect, total: state.quizQuestions.length, memMs: state.memElapsedMs, recallMs: state.recallElapsedMs, date: new Date().toLocaleString() });
+            }
+          }, 650);
+        });
+      });
+    }
+
+    function showResult(correct, total, cmpHtml) {
+      $("recallEditor").style.display = "none"; $("quizEditor").style.display = "none"; $("resultBox").style.display = "flex";
+      $("resScore").textContent = `${correct}/${total}`; $("resMemTime").textContent = formatMMSSCC(state.memElapsedMs); $("resRecallTime").textContent = formatMMSSCC(state.recallElapsedMs);
+      $("compareList").innerHTML = cmpHtml; updateTimerVisibility();
+    }
+
+    function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; } }
+    function saveHistory(entry) { const list = loadHistory(); list.unshift(entry); localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 50))); }
+
+    function renderHistory() {
+      const list = loadHistory();
+      $("statTotalRounds").textContent = list.length;
+      if (!list.length) {
+        $("statBestAcc").textContent = "0%"; $("statBestTime").textContent = "--:--";
+        $("historyList").innerHTML = `<div class="hint-text" style="padding:14px;">${t().emptyHistory}</div>`; return;
+      }
+      $("statBestAcc").textContent = `${Math.max(...list.map(x => Math.round((x.correct / x.total) * 100)))}%`;
+      $("statBestTime").textContent = formatMMSS(Math.min(...list.map(x => x.memMs)));
+      $("historyList").innerHTML = list.map(item => {
+        const modeText = item.mode === "position" ? t().modePosShort : t().modeOrderShort;
+        return `<div class="history-row"><div><div class="history-main">${item.size} · ${modeText} — ${item.correct}/${item.total}</div><div class="history-sub">${item.date}</div></div><div style="text-align:right;font-variant-numeric:tabular-nums;"><div class="history-main">${formatMMSSCC(item.memMs)}</div></div></div>`;
+      }).join("");
+    }
+
+    function loadFeedback() { try { return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]"); } catch { return []; } }
+    function renderFeedback() {
+      const list = loadFeedback();
+      $("feedbackList").innerHTML = list.slice(0, 10).map(item =>
+        `<div class="feedback-item"><div class="history-main">${"★".repeat(item.stars)}${"☆".repeat(5 - item.stars)} · <span style="font-weight:500;color:var(--muted);">${item.date}</span></div>${item.note ? `<div class="history-sub" style="color:var(--text);">${item.note}</div>` : ""}</div>`
+      ).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    $("cornerTimerBtn").addEventListener("click", () => {
+      state.timerHidden = !state.timerHidden; updateTimerVisibility();
+      if (!state.timerHidden) $("timerText").textContent = formatMMSS(state.phase === "memorize" ? performance.now() - state.memStartMs : performance.now() - state.recallStartMs);
+    });
+
+    $("langGroup").querySelectorAll(".choice-btn").forEach(btn => btn.addEventListener("click", () => {
+      state.lang = btn.dataset.lang; localStorage.setItem(LANG_KEY, state.lang); applyI18n();
+    }));
+
+    function setTheme(theme) {
+      const isDark = theme === "dark";
+      document.body.classList.toggle("dark", isDark);
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      document.querySelectorAll("#themeGroup .choice-btn").forEach(b => b.classList.toggle("selected", b.dataset.theme === (isDark ? "dark" : "light")));
+    }
+    $("themeGroup").querySelectorAll(".choice-btn").forEach(btn => btn.addEventListener("click", () => setTheme(btn.dataset.theme)));
+    setTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light");
+
+    $("deckSizeGroup").querySelectorAll(".choice-btn").forEach(btn => btn.addEventListener("click", () => {
+      $("deckSizeGroup").querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected"); state.deckSize = Number(btn.dataset.size);
+    }));
+    $("groupSizeGroup").querySelectorAll(".choice-btn").forEach(btn => btn.addEventListener("click", () => {
+      $("groupSizeGroup").querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected"); state.groupSize = Number(btn.dataset.group);
+    }));
+    $("modeGroup").querySelectorAll(".choice-btn").forEach(btn => btn.addEventListener("click", () => {
+      $("modeGroup").querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected")); btn.classList.add("selected"); state.mode = btn.dataset.mode;
+    }));
+
+    $("startMemBtn").addEventListener("click", startMemorize);
+    $("memStage").addEventListener("click", nextBatch);
+    $("nextBatchBtn").addEventListener("click", nextBatch);
+    $("prevBatchBtn").addEventListener("click", prevBatch);
+    $("finishMemBtn").addEventListener("click", finishMemorize);
+
+    $("suitPicker").querySelectorAll(".suit-btn").forEach(btn => btn.addEventListener("click", () => {
+      $("suitPicker").querySelectorAll(".suit-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); state.selectedSuit = btn.dataset.suit; renderRankPicker();
+    }));
+    $("undoSlotBtn").addEventListener("click", () => { state.recallSlots[state.activeSlot] = null; $("recallMsg").textContent = ""; renderRecallSlots(); renderRankPicker(); });
+    $("gradeBtn").addEventListener("click", gradeOrderRecall);
+    $("newRoundBtn").addEventListener("click", () => switchTab("setup"));
+    $("clearHistoryBtn").addEventListener("click", () => { if (confirm(t().confirmClear)) { localStorage.removeItem(HISTORY_KEY); renderHistory(); } });
+
+    $("starsRow").querySelectorAll(".star-btn").forEach(btn => btn.addEventListener("click", () => {
+      state.selectedStar = Number(btn.dataset.star);
+      $("starsRow").querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.star) <= state.selectedStar));
+    }));
+
+    $("sendFeedbackBtn").addEventListener("click", () => {
+      if (!state.selectedStar) { $("feedbackStatus").style.color = "var(--warning)"; $("feedbackStatus").textContent = t().feedbackNeedStar; return; }
+      const note = $("feedbackInput").value.trim();
+      const list = loadFeedback();
+      list.unshift({ stars: state.selectedStar, note, date: new Date().toLocaleString() });
+      localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list.slice(0, 30)));
+      $("feedbackInput").value = "";
+      $("feedbackStatus").style.color = "var(--success)";
+      $("feedbackStatus").textContent = t().feedbackSaved;
+      renderFeedback();
+    });
+
+    applyI18n();
+  </script>
+</body>
+</html>
